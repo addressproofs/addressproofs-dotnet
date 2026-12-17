@@ -71,7 +71,7 @@ namespace AddressProofs.Model
         /// <param name="customerRef">customerRef (required).</param>
         /// <param name="chain">chain.</param>
         /// <param name="expectedAddress">expectedAddress.</param>
-        /// <param name="url">The signing link to send to the customer, while pending. Single-use..</param>
+        /// <param name="url">The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain..</param>
         /// <param name="redirectUrl">redirectUrl.</param>
         /// <param name="metadata">metadata.</param>
         /// <param name="createdAt">createdAt (required).</param>
@@ -163,9 +163,12 @@ namespace AddressProofs.Model
         public string ExpectedAddress { get; set; }
 
         /// <summary>
-        /// The signing link to send to the customer, while pending. Single-use.
+        /// The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain.
         /// </summary>
-        /// <value>The signing link to send to the customer, while pending. Single-use.</value>
+        /// <value>The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain.</value>
+        /*
+        <example>https://verify.addressproofs.com/#v&#x3D;ver_3kQ9dX2mPq7a&amp;k&#x3D;9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a</example>
+        */
         [DataMember(Name = "url", EmitDefaultValue = true)]
         public string Url { get; set; }
 

@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **CustomerRef** | **string** |  | 
 **Chain** | **string** |  | [optional] 
 **ExpectedAddress** | **string** |  | [optional] 
-**Url** | **string** | The signing link to send to the customer, while pending. Single-use. | [optional] 
+**Url** | **string** | The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain. | [optional] 
 **RedirectUrl** | **string** |  | [optional] 
 **Metadata** | **Dictionary&lt;string, Object&gt;** |  | [optional] 
 **CreatedAt** | **DateTime** |  | 

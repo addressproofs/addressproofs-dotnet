@@ -883,7 +883,7 @@ components:
         customer_ref: customer_ref
         chain: chain
         expected_address: expected_address
-        url: https://openapi-generator.tech
+        url: https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a
         redirect_url: redirect_url
         metadata:
           key: ""
@@ -931,7 +931,10 @@ components:
           nullable: true
           type: string
         url:
-          description: "The signing link to send to the customer, while pending. Single-use."
+          description: "The signing link to send to the customer, while pending. Single-use.\
+            \ It points to the shared signing page (verify.addressproofs.com) or to\
+            \ the organization's own signing domain."
+          example: https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a
           format: uri
           nullable: true
           type: string
@@ -1034,7 +1037,7 @@ components:
           customer_ref: customer_ref
           chain: chain
           expected_address: expected_address
-          url: https://openapi-generator.tech
+          url: https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a
           redirect_url: redirect_url
           metadata:
             key: ""
@@ -1069,7 +1072,7 @@ components:
           customer_ref: customer_ref
           chain: chain
           expected_address: expected_address
-          url: https://openapi-generator.tech
+          url: https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a
           redirect_url: redirect_url
           metadata:
             key: ""
