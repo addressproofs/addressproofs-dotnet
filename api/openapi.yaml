@@ -1,0 +1,1524 @@
+openapi: 3.0.3
+info:
+  contact:
+    name: AddressProofs
+    url: https://addressproofs.com/contact
+  description: |-
+    Collect and verify proof that a customer controls a self-hosted crypto address.
+
+    Create a verification, send its `url` to your customer, and receive the result by webhook (or poll). Authenticate with an API key from the dashboard: `Authorization: Bearer ap_live_…`.
+
+    Webhooks: each event is POSTed to your endpoint as a `WebhookEvent` with an `AddressProofs-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with your webhook secret>` header. Retries after 1 min, 5 min, 30 min, 2 h, 6 h and 24 h.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+  title: AddressProofs API
+  version: 1.0.0
+servers:
+- description: Production
+  url: https://addressproofs.com/api/v1
+security:
+- bearerAuth: []
+tags:
+- description: Proof-of-ownership checks for one customer and one address.
+  name: Verifications
+- description: "Retention: closing, reopening, erasing and restoring a customer's\
+    \ records."
+  name: Customers
+paths:
+  /verifications:
+    get:
+      description: Newest first. Use `next_cursor` as `cursor` for the next page.
+      operationId: listVerifications
+      parameters:
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          $ref: "#/components/schemas/VerificationStatus"
+        style: form
+      - explode: true
+        in: query
+        name: customer_ref
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 25
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationList"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: List verifications
+      tags:
+      - Verifications
+    post:
+      description: Creates a single-use signing link for one customer. Uses one credit
+        on trial plans.
+      operationId: createVerification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVerificationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Free verifications are used up (credits_exhausted).
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Create a verification
+      tags:
+      - Verifications
+  /verifications/{id}:
+    get:
+      operationId: getVerification
+      parameters:
+      - description: The verification id (ver_…).
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          pattern: "^ver_[A-Za-z0-9]+$"
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such verification for this organization.
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Get a verification
+      tags:
+      - Verifications
+  /verifications/{id}/cancel:
+    post:
+      description: The link stops working. Only pending verifications can be canceled.
+      operationId: cancelVerification
+      parameters:
+      - description: The verification id (ver_…).
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          pattern: "^ver_[A-Za-z0-9]+$"
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such verification for this organization.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The verification isn't pending (conflict).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Cancel a pending verification
+      tags:
+      - Verifications
+  /verifications/{id}/review:
+    post:
+      description: "For `needs_review` (and `awaiting_payment`) verifications: approving\
+        \ makes it `verified`, rejecting makes it `failed`. A rejection needs a note."
+      operationId: reviewVerification
+      parameters:
+      - description: The verification id (ver_…).
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          pattern: "^ver_[A-Za-z0-9]+$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such verification for this organization.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The verification can't be reviewed in its current status (conflict).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Approve or reject a verification that needs review
+      tags:
+      - Verifications
+  /verifications/{id}/evidence:
+    get:
+      description: "A JSON record of the check, signed with Ed25519. Verify it against\
+        \ the keys at `/.well-known/jwks.json` (see the evidence docs)."
+      operationId: getVerificationEvidence
+      parameters:
+      - description: The verification id (ver_…).
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          pattern: "^ver_[A-Za-z0-9]+$"
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceBundle"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such verification for this organization.
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Get the signed evidence bundle
+      tags:
+      - Verifications
+  /verifications/{id}/screenshot:
+    get:
+      description: "For screenshot proofs only. The image as uploaded (JPEG, PNG or\
+        \ WebP); its SHA-256 is in the `X-Content-SHA256` header and in the evidence\
+        \ bundle."
+      operationId: getVerificationScreenshot
+      parameters:
+      - description: The verification id (ver_…).
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          pattern: "^ver_[A-Za-z0-9]+$"
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            image/jpeg:
+              schema:
+                format: binary
+                type: string
+            image/png:
+              schema:
+                format: binary
+                type: string
+            image/webp:
+              schema:
+                format: binary
+                type: string
+          description: The image.
+          headers:
+            X-Content-SHA256:
+              description: Hex SHA-256 of the image.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such verification for this organization.
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Download the customer's screenshot
+      tags:
+      - Verifications
+  /verifications/{id}/covers:
+    get:
+      description: A whole-wallet (xpub) proof covers every receive and change address
+        of the account up to `max_index`. Any other proof covers only its own address.
+      operationId: checkVerificationCoverage
+      parameters:
+      - description: The verification id (ver_…).
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          pattern: "^ver_[A-Za-z0-9]+$"
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: address
+        required: true
+        schema:
+          maxLength: 128
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: max_index
+        required: false
+        schema:
+          default: 1000
+          maximum: 5000
+          minimum: 0
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coverage"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: No such verification for this organization.
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Check whether a verified proof covers an address
+      tags:
+      - Verifications
+  /customers/close:
+    post:
+      description: Starts the retention period for organizations whose rule counts
+        from the end of the relationship.
+      operationId: closeCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloseCustomerRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerClosure"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Record that a customer relationship ended
+      tags:
+      - Customers
+  /customers/reopen:
+    post:
+      operationId: reopenCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerRefRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerReopened"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Undo a customer closure
+      tags:
+      - Customers
+  /customers/erase:
+    post:
+      description: Hides every verification for the customer now and deletes them
+        for good after `purged_after_days`; restore undoes it until then. Refused
+        while the organization has a retention hold.
+      operationId: eraseCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerRefRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerErased"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization has a retention hold (conflict).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Erase a customer's records
+      tags:
+      - Customers
+  /customers/restore:
+    post:
+      description: Within the purge window after an erase.
+      operationId: restoreCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerRefRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerRestored"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Invalid request: a parameter is missing or wrong (see error.param)."
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: "Missing, malformed or revoked API key."
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The organization is suspended (account_suspended).
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Too many requests (rate_limited). Retry after a minute.
+      summary: Restore an erased customer's records
+      tags:
+      - Customers
+components:
+  schemas:
+    VerificationStatus:
+      description: "pending: waiting for the customer. awaiting_payment: a test payment\
+        \ was declared and we're watching the chain. verified, needs_review, failed:\
+        \ the result. expired: the link ran out. canceled: you canceled it."
+      enum:
+      - pending
+      - awaiting_payment
+      - verified
+      - needs_review
+      - failed
+      - expired
+      - canceled
+      type: string
+    Error:
+      example:
+        error:
+          type: invalid_request
+          message: message
+          param: param
+      properties:
+        error:
+          $ref: "#/components/schemas/Error_error"
+      required:
+      - error
+      type: object
+    CreateVerificationRequest:
+      additionalProperties: false
+      example:
+        customer_ref: cust_8213
+        chain: ethereum
+        expected_address: expected_address
+        redirect_url: https://openapi-generator.tech
+        metadata:
+          key: ""
+        statement_note: statement_note
+        expires_in_minutes: 3464
+        language: en
+      properties:
+        customer_ref:
+          description: "Your reference for the customer: 1-64 characters from A-Z\
+            \ a-z 0-9 . _ : @ / -. Shown to the customer and signed in the statement;\
+            \ don't put personal data in it."
+          example: cust_8213
+          pattern: "^[A-Za-z0-9._:@/-]{1,64}$"
+          type: string
+        chain:
+          description: "Skip the chain picker and only accept proofs for this chain:\
+            \ a chain id (bitcoin, solana, cosmos-hub, lightning), a ticker (btc,\
+            \ sol), evm, an EVM network (base, arbitrum) or evm:<chainId>. A proof\
+            \ for another chain is refused; any EVM network satisfies an EVM chain."
+          example: ethereum
+          pattern: "^[a-z0-9:-]{1,40}$"
+          type: string
+        expected_address:
+          description: "If set, a proof for any other address fails."
+          maxLength: 128
+          type: string
+        redirect_url:
+          description: Where the signing page sends the customer afterwards. https
+            only (http only for localhost).
+          format: uri
+          maxLength: 2000
+          type: string
+        metadata:
+          additionalProperties: true
+          description: "Your own data, returned as is. At most 4 KB of JSON."
+          type: object
+        statement_note:
+          description: "A short note added to the signed statement: up to 140 printable\
+            \ ASCII characters, without { }."
+          maxLength: 140
+          type: string
+        expires_in_minutes:
+          description: "How long the link stays open (default: the organization's\
+            \ setting)."
+          maximum: 43200
+          minimum: 5
+          type: integer
+        language:
+          description: "The signing page's language (default: the customer's browser)."
+          enum:
+          - en
+          - de
+          - fr
+          - es
+          - it
+          - nl
+          type: string
+      required:
+      - customer_ref
+      type: object
+    ReviewRequest:
+      example:
+        decision: approve
+        note: note
+      properties:
+        decision:
+          enum:
+          - approve
+          - reject
+          type: string
+        note:
+          description: Required to reject; shown on the verification. Longer notes
+            are cut at 500 characters.
+          type: string
+      required:
+      - decision
+      type: object
+    TestPayment:
+      properties:
+        chain:
+          type: string
+        chain_id:
+          nullable: true
+          type: integer
+        to:
+          description: Your deposit address.
+          type: string
+        memo:
+          nullable: true
+          type: string
+        amount:
+          description: The exact amount asked for.
+          type: string
+        amount_base_units:
+          type: string
+        from:
+          description: The customer's address.
+          nullable: true
+          type: string
+        txid:
+          nullable: true
+          type: string
+        deadline:
+          format: date-time
+          nullable: true
+          type: string
+        found:
+          $ref: "#/components/schemas/TestPayment_found"
+      type: object
+    Review:
+      properties:
+        decision:
+          enum:
+          - approved
+          - rejected
+          type: string
+        by:
+          type: string
+        at:
+          format: date-time
+          type: string
+        note:
+          nullable: true
+          type: string
+      type: object
+    AiReview:
+      description: "Screenshot proofs: the advisory AI check, when the organization\
+        \ turned it on. It never decides the result."
+      properties:
+        model:
+          type: string
+        at:
+          format: date-time
+          type: string
+        findings:
+          $ref: "#/components/schemas/AiReview_findings"
+        address_match:
+          nullable: true
+          type: boolean
+        app:
+          $ref: "#/components/schemas/AiReview_app"
+        error:
+          nullable: true
+          type: string
+        inference_geo:
+          description: "Where the Claude API ran the check, as it reported it (requested:\
+            \ us)."
+          nullable: true
+          type: string
+      type: object
+    Verification:
+      example:
+        id: ver_3kQ9mT2xLp8VwR4nYc6b
+        object: verification
+        status: pending
+        customer_ref: customer_ref
+        chain: chain
+        expected_address: expected_address
+        url: https://openapi-generator.tech
+        redirect_url: redirect_url
+        metadata:
+          key: ""
+        created_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        submitted_at: 2000-01-23T04:56:07.000+00:00
+        completed_at: 2000-01-23T04:56:07.000+00:00
+        address: address
+        wire_chain: wire_chain
+        signature_format: signature_format
+        method: method
+        wallet: wallet
+        statement: statement
+        checks:
+        - checks
+        - checks
+        on_chain_checks:
+        - on_chain_checks
+        - on_chain_checks
+        xpub:
+          key: key
+          path: path
+        failure_reason: failure_reason
+        statement_note: statement_note
+        language: language
+        ai_review: ""
+        test_payment: ""
+        review: ""
+      properties:
+        id:
+          example: ver_3kQ9mT2xLp8VwR4nYc6b
+          type: string
+        object:
+          enum:
+          - verification
+          type: string
+        status:
+          $ref: "#/components/schemas/VerificationStatus"
+        customer_ref:
+          type: string
+        chain:
+          nullable: true
+          type: string
+        expected_address:
+          nullable: true
+          type: string
+        url:
+          description: "The signing link to send to the customer, while pending. Single-use."
+          format: uri
+          nullable: true
+          type: string
+        redirect_url:
+          nullable: true
+          type: string
+        metadata:
+          additionalProperties: true
+          nullable: true
+          type: object
+        created_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        submitted_at:
+          format: date-time
+          nullable: true
+          type: string
+        completed_at:
+          format: date-time
+          nullable: true
+          type: string
+        address:
+          description: "The proven address, once submitted."
+          nullable: true
+          type: string
+        wire_chain:
+          description: "The chain the proof is for, e.g. BTC-mainnet, ETH-mainnet."
+          nullable: true
+          type: string
+        signature_format:
+          description: "How it was proven, e.g. eip191, bip137, bip322-simple, ton-proof,\
+            \ test-payment, screenshot, declaration."
+          nullable: true
+          type: string
+        method:
+          description: "How the customer proved it, e.g. wallet, walletconnect, hardware,\
+            \ air-gapped, multisig, xpub, test-payment, screenshot, declaration."
+          nullable: true
+          type: string
+        wallet:
+          description: "The wallet or device name, as reported."
+          nullable: true
+          type: string
+        statement:
+          description: The exact statement the customer signed.
+          nullable: true
+          type: string
+        checks:
+          description: What the server verified.
+          items:
+            type: string
+          type: array
+        on_chain_checks:
+          description: "Checks that depend on the chain's state, for you to confirm\
+            \ where relevant."
+          items:
+            type: string
+          type: array
+        xpub:
+          $ref: "#/components/schemas/Verification_xpub"
+        failure_reason:
+          nullable: true
+          type: string
+        statement_note:
+          nullable: true
+          type: string
+        language:
+          nullable: true
+          type: string
+        ai_review:
+          allOf:
+          - $ref: "#/components/schemas/AiReview"
+          nullable: true
+        test_payment:
+          allOf:
+          - $ref: "#/components/schemas/TestPayment"
+          nullable: true
+        review:
+          allOf:
+          - $ref: "#/components/schemas/Review"
+          nullable: true
+      required:
+      - created_at
+      - customer_ref
+      - expires_at
+      - id
+      - object
+      - status
+      type: object
+    VerificationList:
+      example:
+        object: list
+        data:
+        - id: ver_3kQ9mT2xLp8VwR4nYc6b
+          object: verification
+          status: pending
+          customer_ref: customer_ref
+          chain: chain
+          expected_address: expected_address
+          url: https://openapi-generator.tech
+          redirect_url: redirect_url
+          metadata:
+            key: ""
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          submitted_at: 2000-01-23T04:56:07.000+00:00
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          address: address
+          wire_chain: wire_chain
+          signature_format: signature_format
+          method: method
+          wallet: wallet
+          statement: statement
+          checks:
+          - checks
+          - checks
+          on_chain_checks:
+          - on_chain_checks
+          - on_chain_checks
+          xpub:
+            key: key
+            path: path
+          failure_reason: failure_reason
+          statement_note: statement_note
+          language: language
+          ai_review: ""
+          test_payment: ""
+          review: ""
+        - id: ver_3kQ9mT2xLp8VwR4nYc6b
+          object: verification
+          status: pending
+          customer_ref: customer_ref
+          chain: chain
+          expected_address: expected_address
+          url: https://openapi-generator.tech
+          redirect_url: redirect_url
+          metadata:
+            key: ""
+          created_at: 2000-01-23T04:56:07.000+00:00
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          submitted_at: 2000-01-23T04:56:07.000+00:00
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          address: address
+          wire_chain: wire_chain
+          signature_format: signature_format
+          method: method
+          wallet: wallet
+          statement: statement
+          checks:
+          - checks
+          - checks
+          on_chain_checks:
+          - on_chain_checks
+          - on_chain_checks
+          xpub:
+            key: key
+            path: path
+          failure_reason: failure_reason
+          statement_note: statement_note
+          language: language
+          ai_review: ""
+          test_payment: ""
+          review: ""
+        has_more: true
+        next_cursor: next_cursor
+      properties:
+        object:
+          enum:
+          - list
+          type: string
+        data:
+          items:
+            $ref: "#/components/schemas/Verification"
+          type: array
+        has_more:
+          type: boolean
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - data
+      - has_more
+      - object
+      type: object
+    Coverage:
+      example:
+        object: coverage
+        verification: verification
+        address: address
+        covered: true
+        path: path
+        reason: reason
+      properties:
+        object:
+          enum:
+          - coverage
+          type: string
+        verification:
+          type: string
+        address:
+          type: string
+        covered:
+          type: boolean
+        path:
+          description: "The derivation path below the proven key (e.g. 0/12), when\
+            \ covered."
+          nullable: true
+          type: string
+        reason:
+          description: "Why not, when not covered."
+          type: string
+      required:
+      - address
+      - covered
+      - object
+      - verification
+      type: object
+    EvidenceBundle:
+      additionalProperties: true
+      description: Signed record of one verification. Verify `signature` over the
+        canonical JSON of every field except `digest` and `signature` (see the evidence
+        docs).
+      example:
+        object: evidence_bundle
+        version: 0
+        organization: organization
+        verification:
+          key: ""
+        issued_at: 2000-01-23T04:56:07.000+00:00
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        submitted_at: 2000-01-23T04:56:07.000+00:00
+        completed_at: 2000-01-23T04:56:07.000+00:00
+        subject:
+          key: ""
+        statement: statement
+        proof_as_received:
+          key: ""
+        verification_result:
+          key: ""
+        failure_reason: failure_reason
+        server_time: 2000-01-23T04:56:07.000+00:00
+        digest:
+          algorithm: algorithm
+          canonicalization: canonicalization
+          value: value
+        signature:
+          algorithm: algorithm
+          key_id: key_id
+          keys_url: https://openapi-generator.tech
+          signed_content: signed_content
+          value: value
+      properties:
+        object:
+          enum:
+          - evidence_bundle
+          type: string
+        version:
+          type: integer
+        organization:
+          type: string
+        verification:
+          additionalProperties: true
+          type: object
+        issued_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        submitted_at:
+          format: date-time
+          nullable: true
+          type: string
+        completed_at:
+          format: date-time
+          nullable: true
+          type: string
+        subject:
+          additionalProperties: true
+          type: object
+        statement:
+          nullable: true
+          type: string
+        proof_as_received:
+          additionalProperties: true
+          nullable: true
+          type: object
+        verification_result:
+          additionalProperties: true
+          nullable: true
+          type: object
+        failure_reason:
+          nullable: true
+          type: string
+        server_time:
+          format: date-time
+          type: string
+        digest:
+          $ref: "#/components/schemas/EvidenceBundle_digest"
+        signature:
+          $ref: "#/components/schemas/EvidenceBundle_signature"
+      type: object
+    CloseCustomerRequest:
+      example:
+        customer_ref: cust_8213
+        closed_on: 2000-01-23
+      properties:
+        customer_ref:
+          description: "Your reference for the customer: 1-64 characters from A-Z\
+            \ a-z 0-9 . _ : @ / -. Shown to the customer and signed in the statement;\
+            \ don't put personal data in it."
+          example: cust_8213
+          pattern: "^[A-Za-z0-9._:@/-]{1,64}$"
+          type: string
+        closed_on:
+          description: The day the relationship ended (YYYY-MM-DD); default today.
+            Not in the future.
+          format: date
+          type: string
+      required:
+      - customer_ref
+      type: object
+    CustomerRefRequest:
+      example:
+        customer_ref: cust_8213
+      properties:
+        customer_ref:
+          description: "Your reference for the customer: 1-64 characters from A-Z\
+            \ a-z 0-9 . _ : @ / -. Shown to the customer and signed in the statement;\
+            \ don't put personal data in it."
+          example: cust_8213
+          pattern: "^[A-Za-z0-9._:@/-]{1,64}$"
+          type: string
+      required:
+      - customer_ref
+      type: object
+    CustomerClosure:
+      example:
+        customer_ref: customer_ref
+        closed_at: 2000-01-23T04:56:07.000+00:00
+        delete_after: 2000-01-23T04:56:07.000+00:00
+      properties:
+        customer_ref:
+          type: string
+        closed_at:
+          format: date-time
+          type: string
+        delete_after:
+          description: When the records become due for deletion under your retention
+            rule; null if the rule doesn't count from closure.
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - closed_at
+      - customer_ref
+      type: object
+    CustomerReopened:
+      example:
+        customer_ref: customer_ref
+        reopened: true
+      properties:
+        customer_ref:
+          type: string
+        reopened:
+          description: False if the customer wasn't closed.
+          type: boolean
+      required:
+      - customer_ref
+      - reopened
+      type: object
+    CustomerErased:
+      example:
+        customer_ref: customer_ref
+        deleted_verifications: 0
+        purged_after_days: 6
+      properties:
+        customer_ref:
+          type: string
+        deleted_verifications:
+          type: integer
+        purged_after_days:
+          type: integer
+      required:
+      - customer_ref
+      - deleted_verifications
+      - purged_after_days
+      type: object
+    CustomerRestored:
+      example:
+        customer_ref: customer_ref
+        restored_verifications: 0
+      properties:
+        customer_ref:
+          type: string
+        restored_verifications:
+          type: integer
+      required:
+      - customer_ref
+      - restored_verifications
+      type: object
+    WebhookEventType:
+      enum:
+      - verification.awaiting_payment
+      - verification.verified
+      - verification.needs_review
+      - verification.failed
+      - verification.expired
+      - webhook.test
+      type: string
+    WebhookEvent:
+      description: The body POSTed to your webhook endpoint. Check the AddressProofs-Signature
+        header before trusting it.
+      properties:
+        id:
+          description: "The delivery id (whd_…); retries keep it, so use it to ignore\
+            \ duplicates."
+          type: string
+        type:
+          $ref: "#/components/schemas/WebhookEventType"
+        created:
+          description: Unix seconds.
+          type: integer
+        data:
+          $ref: "#/components/schemas/WebhookEvent_data"
+      required:
+      - created
+      - data
+      - id
+      - type
+      type: object
+    Error_error:
+      example:
+        type: invalid_request
+        message: message
+        param: param
+      properties:
+        type:
+          enum:
+          - invalid_request
+          - authentication_error
+          - not_found
+          - conflict
+          - gone
+          - unprocessable
+          - rate_limited
+          - credits_exhausted
+          - account_suspended
+          - internal_error
+          type: string
+        message:
+          description: "What went wrong, for people."
+          type: string
+        param:
+          description: "The request field the error is about, when there is one."
+          type: string
+      required:
+      - message
+      - type
+      type: object
+    TestPayment_found:
+      nullable: true
+      properties:
+        txid:
+          type: string
+        confirmations:
+          type: integer
+        block_time:
+          format: date-time
+          nullable: true
+          type: string
+      type: object
+    AiReview_findings:
+      nullable: true
+      properties:
+        wallet_app:
+          nullable: true
+          type: string
+        app_kind:
+          enum:
+          - self_hosted_wallet
+          - hardware_wallet_app
+          - exchange_or_custodial
+          - block_explorer
+          - other
+          - unknown
+          type: string
+        addresses_visible:
+          items:
+            type: string
+          type: array
+        declared_address_shown:
+          enum:
+          - exact
+          - partial
+          - not_shown
+          type: string
+        code_shown:
+          type: boolean
+        editing_signs:
+          items:
+            type: string
+          type: array
+        assessment:
+          enum:
+          - consistent
+          - doubtful
+          - inconsistent
+          type: string
+        summary:
+          type: string
+      type: object
+    AiReview_app:
+      nullable: true
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          enum:
+          - self_custody
+          - custodial
+          - depends
+          type: string
+        note:
+          nullable: true
+          type: string
+      type: object
+    Verification_xpub:
+      description: "Whole-wallet proofs: the extended public key and the path that\
+        \ signed."
+      example:
+        key: key
+        path: path
+      nullable: true
+      properties:
+        key:
+          type: string
+        path:
+          type: string
+      type: object
+    EvidenceBundle_digest:
+      example:
+        algorithm: algorithm
+        canonicalization: canonicalization
+        value: value
+      properties:
+        algorithm:
+          type: string
+        canonicalization:
+          type: string
+        value:
+          type: string
+      type: object
+    EvidenceBundle_signature:
+      example:
+        algorithm: algorithm
+        key_id: key_id
+        keys_url: https://openapi-generator.tech
+        signed_content: signed_content
+        value: value
+      properties:
+        algorithm:
+          type: string
+        key_id:
+          type: string
+        keys_url:
+          format: uri
+          type: string
+        signed_content:
+          type: string
+        value:
+          type: string
+      type: object
+    WebhookEvent_data:
+      additionalProperties: true
+      properties:
+        verification:
+          $ref: "#/components/schemas/Verification"
+      type: object
+  securitySchemes:
+    bearerAuth:
+      description: "An API key from the dashboard: ap_live_…"
+      scheme: bearer
+      type: http
+
