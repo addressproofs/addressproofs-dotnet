@@ -93,10 +93,16 @@ namespace AddressProofs.Model
             AccountSuspended = 9,
 
             /// <summary>
+            /// Enum InsufficientScope for value: insufficient_scope
+            /// </summary>
+            [EnumMember(Value = "insufficient_scope")]
+            InsufficientScope = 10,
+
+            /// <summary>
             /// Enum InternalError for value: internal_error
             /// </summary>
             [EnumMember(Value = "internal_error")]
-            InternalError = 10
+            InternalError = 11
         }
 
 

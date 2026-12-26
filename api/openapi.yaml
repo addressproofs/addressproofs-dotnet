@@ -86,7 +86,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "429":
           content:
             application/json:
@@ -136,7 +139,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "429":
           content:
             application/json:
@@ -178,7 +184,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "404":
           content:
             application/json:
@@ -227,7 +236,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "404":
           content:
             application/json:
@@ -295,7 +307,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "404":
           content:
             application/json:
@@ -351,7 +366,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "404":
           content:
             application/json:
@@ -418,7 +436,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "404":
           content:
             application/json:
@@ -492,7 +513,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "404":
           content:
             application/json:
@@ -543,7 +567,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "429":
           content:
             application/json:
@@ -586,7 +613,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "429":
           content:
             application/json:
@@ -632,7 +662,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "409":
           content:
             application/json:
@@ -682,7 +715,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: The organization is suspended (account_suspended).
+          description: "The organization is suspended (account_suspended), or the\
+            \ API key's access level is too low for this call (insufficient_scope):\
+            \ read keys can only GET, and customer erase, close, reopen and restore\
+            \ need an admin key."
         "429":
           content:
             application/json:
@@ -1401,6 +1437,7 @@ components:
           - rate_limited
           - credits_exhausted
           - account_suspended
+          - insufficient_scope
           - internal_error
           type: string
         message:

@@ -106,7 +106,7 @@ catch (ApiException e)
 | **200** | OK |  -  |
 | **400** | Invalid request: a parameter is missing or wrong (see error.param). |  -  |
 | **401** | Missing, malformed or revoked API key. |  -  |
-| **403** | The organization is suspended (account_suspended). |  -  |
+| **403** | The organization is suspended (account_suspended), or the API key&#39;s access level is too low for this call (insufficient_scope): read keys can only GET, and customer erase, close, reopen and restore need an admin key. |  -  |
 | **429** | Too many requests (rate_limited). Retry after a minute. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -208,7 +208,7 @@ catch (ApiException e)
 | **200** | OK |  -  |
 | **400** | Invalid request: a parameter is missing or wrong (see error.param). |  -  |
 | **401** | Missing, malformed or revoked API key. |  -  |
-| **403** | The organization is suspended (account_suspended). |  -  |
+| **403** | The organization is suspended (account_suspended), or the API key&#39;s access level is too low for this call (insufficient_scope): read keys can only GET, and customer erase, close, reopen and restore need an admin key. |  -  |
 | **409** | The organization has a retention hold (conflict). |  -  |
 | **429** | Too many requests (rate_limited). Retry after a minute. |  -  |
 
@@ -309,7 +309,7 @@ catch (ApiException e)
 | **200** | OK |  -  |
 | **400** | Invalid request: a parameter is missing or wrong (see error.param). |  -  |
 | **401** | Missing, malformed or revoked API key. |  -  |
-| **403** | The organization is suspended (account_suspended). |  -  |
+| **403** | The organization is suspended (account_suspended), or the API key&#39;s access level is too low for this call (insufficient_scope): read keys can only GET, and customer erase, close, reopen and restore need an admin key. |  -  |
 | **429** | Too many requests (rate_limited). Retry after a minute. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -411,7 +411,7 @@ catch (ApiException e)
 | **200** | OK |  -  |
 | **400** | Invalid request: a parameter is missing or wrong (see error.param). |  -  |
 | **401** | Missing, malformed or revoked API key. |  -  |
-| **403** | The organization is suspended (account_suspended). |  -  |
+| **403** | The organization is suspended (account_suspended), or the API key&#39;s access level is too low for this call (insufficient_scope): read keys can only GET, and customer erase, close, reopen and restore need an admin key. |  -  |
 | **429** | Too many requests (rate_limited). Retry after a minute. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
