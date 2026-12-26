@@ -896,6 +896,7 @@ components:
         signature_format: signature_format
         method: method
         wallet: wallet
+        proves: control
         statement: statement
         checks:
         - checks
@@ -932,8 +933,9 @@ components:
           type: string
         url:
           description: "The signing link to send to the customer, while pending. Single-use.\
-            \ It points to the shared signing page (verify.addressproofs.com) or to\
-            \ the organization's own signing domain."
+            \ Always null for read-only keys and in webhooks, since the link authorizes\
+            \ submitting a proof. It points to the shared signing page (verify.addressproofs.com)\
+            \ or to the organization's own signing domain."
           example: https://verify.addressproofs.com/#v=ver_3kQ9dX2mPq7a&k=9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a
           format: uri
           nullable: true
@@ -979,6 +981,17 @@ components:
           type: string
         wallet:
           description: "The wallet or device name, as reported."
+          nullable: true
+          type: string
+        proves:
+          description: "What the proof shows: control means the customer can move\
+            \ funds, view_only means they can see payments to the address but not\
+            \ spend from it, and null means nothing is proven yet (or the verification\
+            \ failed, expired or was canceled)."
+          enum:
+          - control
+          - view_only
+          - null
           nullable: true
           type: string
         statement:
@@ -1050,6 +1063,7 @@ components:
           signature_format: signature_format
           method: method
           wallet: wallet
+          proves: control
           statement: statement
           checks:
           - checks
@@ -1085,6 +1099,7 @@ components:
           signature_format: signature_format
           method: method
           wallet: wallet
+          proves: control
           statement: statement
           checks:
           - checks

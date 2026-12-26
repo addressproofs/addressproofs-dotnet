@@ -58,6 +58,33 @@ namespace AddressProofs.Model
         [DataMember(Name = "status", IsRequired = true, EmitDefaultValue = true)]
         public VerificationStatus Status { get; set; }
         /// <summary>
+        /// What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled).
+        /// </summary>
+        /// <value>What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled).</value>
+        [JsonConverter(typeof(StringEnumConverter))]
+        public enum ProvesEnum
+        {
+            /// <summary>
+            /// Enum Control for value: control
+            /// </summary>
+            [EnumMember(Value = "control")]
+            Control = 1,
+
+            /// <summary>
+            /// Enum ViewOnly for value: view_only
+            /// </summary>
+            [EnumMember(Value = "view_only")]
+            ViewOnly = 2
+        }
+
+
+        /// <summary>
+        /// What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled).
+        /// </summary>
+        /// <value>What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled).</value>
+        [DataMember(Name = "proves", EmitDefaultValue = true)]
+        public ProvesEnum? Proves { get; set; }
+        /// <summary>
         /// Initializes a new instance of the <see cref="Verification" /> class.
         /// </summary>
         [JsonConstructorAttribute]
@@ -71,7 +98,7 @@ namespace AddressProofs.Model
         /// <param name="customerRef">customerRef (required).</param>
         /// <param name="chain">chain.</param>
         /// <param name="expectedAddress">expectedAddress.</param>
-        /// <param name="url">The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain..</param>
+        /// <param name="url">The signing link to send to the customer, while pending. Single-use. Always null for read-only keys and in webhooks, since the link authorizes submitting a proof. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain..</param>
         /// <param name="redirectUrl">redirectUrl.</param>
         /// <param name="metadata">metadata.</param>
         /// <param name="createdAt">createdAt (required).</param>
@@ -83,6 +110,7 @@ namespace AddressProofs.Model
         /// <param name="signatureFormat">How it was proven, e.g. eip191, bip137, bip322-simple, ton-proof, test-payment, screenshot, declaration..</param>
         /// <param name="method">How the customer proved it, e.g. wallet, walletconnect, hardware, air-gapped, multisig, xpub, test-payment, screenshot, declaration..</param>
         /// <param name="wallet">The wallet or device name, as reported..</param>
+        /// <param name="proves">What the proof shows: control means the customer can move funds, view_only means they can see payments to the address but not spend from it, and null means nothing is proven yet (or the verification failed, expired or was canceled)..</param>
         /// <param name="statement">The exact statement the customer signed..</param>
         /// <param name="checks">What the server verified..</param>
         /// <param name="onChainChecks">Checks that depend on the chain&#39;s state, for you to confirm where relevant..</param>
@@ -93,7 +121,7 @@ namespace AddressProofs.Model
         /// <param name="aiReview">aiReview.</param>
         /// <param name="testPayment">testPayment.</param>
         /// <param name="review">review.</param>
-        public Verification(string id = default, ObjectEnum varObject = default, VerificationStatus status = default, string customerRef = default, string chain = default, string expectedAddress = default, string url = default, string redirectUrl = default, Dictionary<string, Object> metadata = default, DateTime createdAt = default, DateTime expiresAt = default, DateTime? submittedAt = default, DateTime? completedAt = default, string address = default, string wireChain = default, string signatureFormat = default, string method = default, string wallet = default, string statement = default, List<string> checks = default, List<string> onChainChecks = default, VerificationXpub xpub = default, string failureReason = default, string statementNote = default, string language = default, AiReview aiReview = default, TestPayment testPayment = default, Review review = default)
+        public Verification(string id = default, ObjectEnum varObject = default, VerificationStatus status = default, string customerRef = default, string chain = default, string expectedAddress = default, string url = default, string redirectUrl = default, Dictionary<string, Object> metadata = default, DateTime createdAt = default, DateTime expiresAt = default, DateTime? submittedAt = default, DateTime? completedAt = default, string address = default, string wireChain = default, string signatureFormat = default, string method = default, string wallet = default, ProvesEnum? proves = default, string statement = default, List<string> checks = default, List<string> onChainChecks = default, VerificationXpub xpub = default, string failureReason = default, string statementNote = default, string language = default, AiReview aiReview = default, TestPayment testPayment = default, Review review = default)
         {
             // to ensure "id" is required (not null)
             if (id == null)
@@ -123,6 +151,7 @@ namespace AddressProofs.Model
             this.SignatureFormat = signatureFormat;
             this.Method = method;
             this.Wallet = wallet;
+            this.Proves = proves;
             this.Statement = statement;
             this.Checks = checks;
             this.OnChainChecks = onChainChecks;
@@ -163,9 +192,9 @@ namespace AddressProofs.Model
         public string ExpectedAddress { get; set; }
 
         /// <summary>
-        /// The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain.
+        /// The signing link to send to the customer, while pending. Single-use. Always null for read-only keys and in webhooks, since the link authorizes submitting a proof. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain.
         /// </summary>
-        /// <value>The signing link to send to the customer, while pending. Single-use. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain.</value>
+        /// <value>The signing link to send to the customer, while pending. Single-use. Always null for read-only keys and in webhooks, since the link authorizes submitting a proof. It points to the shared signing page (verify.addressproofs.com) or to the organization&#39;s own signing domain.</value>
         /*
         <example>https://verify.addressproofs.com/#v&#x3D;ver_3kQ9dX2mPq7a&amp;k&#x3D;9f8c1e0b6d4a2c7e5f3b1a9d8c6e4f2a</example>
         */
@@ -332,6 +361,7 @@ namespace AddressProofs.Model
             sb.Append("  SignatureFormat: ").Append(SignatureFormat).Append("\n");
             sb.Append("  Method: ").Append(Method).Append("\n");
             sb.Append("  Wallet: ").Append(Wallet).Append("\n");
+            sb.Append("  Proves: ").Append(Proves).Append("\n");
             sb.Append("  Statement: ").Append(Statement).Append("\n");
             sb.Append("  Checks: ").Append(Checks).Append("\n");
             sb.Append("  OnChainChecks: ").Append(OnChainChecks).Append("\n");
